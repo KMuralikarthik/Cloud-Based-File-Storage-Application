@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h2 style="margin: 0; font-size: 1.5rem;">My Files</h2>
+            <p style="color: var(--text-secondary); margin: 0.5rem 0 0 0; font-size: 0.875rem;">Manage your securely stored files.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <label for="fileInput" class="upload-area" id="dropZone" style="display: block;">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">Click or drag file to this area to upload</h3>
+            <p style="color: var(--text-secondary); margin: 0; font-size: 0.875rem;">Support for a single or bulk upload. Strictly prohibit from uploading company data or other band files</p>
+            <input type="file" id="fileInput" name="file" style="display: none;" onchange="document.getElementById('uploadForm').submit();">
+        </label>
+    </form>
+</div>
+
+<div class="glass-panel" style="padding: 2rem;">
+    <h3 style="margin: 0 0 1.5rem 0; font-size: 1.25rem;">Uploaded Files</h3>
+    
+    {% if files %}
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>Size (Bytes)</th>
+                    <th>Type</th>
+                    <th>Uploaded At</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <i class="fa-solid fa-file" style="color: var(--text-secondary); font-size: 1.25rem;"></i>
+                            {{ file.original_filename }}
+                        </div>
+                    </td>
+                    <td style="color: var(--text-secondary);">{{ file.file_size }}</td>
+                    <td style="color: var(--text-secondary);">{{ file.content_type }}</td>
+                    <td style="color: var(--text-secondary);">{{ file.upload_timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td style="text-align: right;">
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            {% if storage.storage_type == 's3' %}
+                                <a href="{{ storage.get_file_url(file.storage_key, file.original_filename) }}" class="btn btn-outline" style="padding: 0.5rem; border-radius: 0.25rem;" target="_blank">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('download_file', storage_key=file.storage_key) }}" class="btn btn-outline" style="padding: 0.5rem; border-radius: 0.25rem;">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                            {% endif %}
+                            <form action="{{ url_for('delete_file', file_id=file.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this file?');">
+                                <button type="submit" class="btn btn-danger" style="padding: 0.5rem; border-radius: 0.25rem;">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem 0; color: var(--text-secondary);">
+        <i class="fa-regular fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+        <p>No files uploaded yet. Start by uploading a file above.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Drag and drop functionality
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        dropZone.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+        dropZone.classList.remove('dragover');
+    }
+
+    dropZone.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+
+        if (files.length) {
+            fileInput.files = files;
+            document.getElementById('uploadForm').submit();
+        }
+    }
+</script>
+{% endblock %}

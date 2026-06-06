@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 4rem auto;">
+    <div class="glass-panel" style="padding: 2.5rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 style="margin: 0 0 0.5rem 0; font-size: 1.5rem;">{{ action }}</h1>
+            <p style="color: var(--text-secondary); margin: 0; font-size: 0.875rem;">
+                {% if action == 'Login' %}Welcome back! Please enter your details.{% else %}Create an account to get started.{% endif %}
+            </p>
+        </div>
+
+        <form method="POST">
+            {% if action == 'Register' %}
+            <div style="margin-bottom: 1.5rem;">
+                <label for="username" style="display: block; margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">Username</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Enter username" required>
+            </div>
+            {% endif %}
+
+            <div style="margin-bottom: 1.5rem;">
+                <label for="email" style="display: block; margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">Email</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="Enter your email" required>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <label for="password" style="display: block; margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">{{ action }}</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem;">
+            {% if action == 'Login' %}
+                <span style="color: var(--text-secondary);">Don't have an account?</span>
+                <a href="{{ url_for('register') }}" style="color: var(--accent-color);">Sign up</a>
+            {% else %}
+                <span style="color: var(--text-secondary);">Already have an account?</span>
+                <a href="{{ url_for('login') }}" style="color: var(--accent-color);">Log in</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
